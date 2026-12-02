@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#090a12">
+  <title>PresuWeb</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a12;
+      --surface: rgba(24, 27, 43, .86);
+      --surface-2: #171a29;
+      --text: #f5f6ff;
+      --muted: #9da3bd;
+      --accent: #7667ff;
+      --accent-2: #28c6ff;
+      --line: rgba(255,255,255,.09);
+      --green: #39d6a0;
+      --yellow: #ffc857;
+      --red: #ff6b81;
+      --radius: 22px;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      padding-bottom: 94px;
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(118,103,255,.16), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit }
+    button { cursor: pointer }
+    .wrap { width: min(760px, 100%); margin: auto; padding: 20px 16px 30px }
+    header { display:flex; justify-content:space-between; align-items:center; margin: 4px 2px 22px }
+    .brand { display:flex; gap:11px; align-items:center; font-weight:800; font-size:21px; letter-spacing:-.5px }
+    .logo {
+      width:39px;height:39px;border-radius:14px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 6px 24px #7667ff55
+    }
+    .eyebrow { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:1px; margin:0 0 5px }
+    h1 { font-size:28px; line-height:1.15; margin:0 0 7px; letter-spacing:-.7px }
+    h2 { font-size:19px; margin:0 0 14px }
+    h3 { font-size:16px; margin:0 0 8px }
+    p { margin: 5px 0; color:var(--muted) }
+    .view { display:none; animation:appear .24s ease }
+    .view.active { display:block }
+    @keyframes appear { from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:none} }
+    .card {
+      background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018)),var(--surface);
+      border:1px solid var(--line); border-radius:var(--radius); padding:19px;
+      margin:15px 0; box-shadow:0 15px 42px rgba(0,0,0,.18); backdrop-filter:blur(16px)
+    }
+    .field { margin:15px 0 }
+    label, .label { display:block; font-size:14px; font-weight:650; margin-bottom:7px }
+    input[type=text], input[type=tel], input[type=url], input[type=number], select, textarea {
+      width:100%; color:var(--text); background:#101321; border:1px solid var(--line);
+      border-radius:13px; padding:13px 14px; outline:none;
+    }
+    input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px #7667ff22 }
+    textarea { min-height:96px; resize:vertical }
+    input::placeholder, textarea::placeholder { color:#737991 }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+    .radio-row, .check-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px }
+    .choice, .check {
+      display:flex; align-items:center; gap:9px; padding:11px 12px; border:1px solid var(--line);
+      background:#101321; border-radius:13px; color:#e7e9f4; font-size:14px
+    }
+    .check input, .choice input { accent-color:var(--accent); width:17px;height:17px }
+    .btn {
+      border:0; border-radius:14px; padding:13px 16px; color:white; font-weight:750;
+      background:linear-gradient(135deg,var(--accent),#6050dc); box-shadow:0 8px 22px #7667ff33
+    }
+    .btn:active { transform:scale(.98) }
+    .btn.secondary { background:#22263a; box-shadow:none; border:1px solid var(--line) }
+    .btn.danger { background:#482332; box-shadow:none }
+    .btn.full { width:100%; padding:16px; font-size:16px }
+    .btn.small { padding:8px 11px; font-size:13px; border-radius:11px }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px }
+    .upload {
+      display:block; text-align:center; padding:18px; border:1px dashed #7169c8;
+      background:#17162a; border-radius:16px; cursor:pointer
+    }
+    .upload strong { display:block; color:white }
+    .upload span { display:block; color:var(--muted); font-size:13px; margin-top:4px }
+    .upload input { position:absolute; width:1px; height:1px; opacity:0 }
+    .photos { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px }
+    .photo { width:78px;height:78px; position:relative }
+    .photo img { width:100%;height:100%;object-fit:cover;border-radius:13px;border:1px solid var(--line) }
+    .photo button { position:absolute; right:-6px;top:-7px; border:0; border-radius:50%; width:25px;height:25px;background:#ff526b;color:#fff }
+    .hint { font-size:12px; color:var(--muted); margin-top:7px }
+    .bottom-nav {
+      position:fixed; z-index:10; bottom:0; left:0; right:0; padding:9px 10px max(10px,env(safe-area-inset-bottom));
+      display:grid; grid-template-columns:repeat(4,1fr); background:rgba(12,13,22,.94);
+      border-top:1px solid var(--line); backdrop-filter:blur(18px)
+    }
+    .nav-btn { border:0;background:transparent;color:var(--muted);padding:7px 3px;font-size:11px }
+    .nav-btn b { display:block;font-size:20px;line-height:1.2;margin-bottom:3px }
+    .nav-btn.active { color:#b8b1ff }
+    .price-card { text-align:center; padding:25px 16px }
+    .big-price { font-size:clamp(48px,15vw,76px); font-weight:850; letter-spacing:-3px; line-height:1.05; margin:8px 0 }
+    .pill { display:inline-block; padding:5px 10px;border-radius:99px;background:#7667ff22;color:#c9c4ff;font-size:12px;font-weight:750 }
+    .pill.green { background:#39d6a022;color:#6ce4b8 }
+    .pill.yellow { background:#ffc85722;color:#ffd782 }
+    .pill.red { background:#ff6b8122;color:#ff9aaa }
+    .row { display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px }
+    .row:last-child { border-bottom:0 }
+    .row span:last-child { text-align:right; font-weight:700 }
+    .list { margin:0;padding-left:19px;color:#e3e5f1 }
+    .list li { margin:6px 0 }
+    .muted { color:var(--muted) }
+    .history-item { display:flex;justify-content:space-between;gap:12px;align-items:center }
+    .history-item h3 { margin:0 }
+    .history-item p { font-size:13px }
+    .history-item .right { text-align:right; flex-shrink:0 }
+    .empty { text-align:center;padding:30px 16px }
+    .empty .icon { font-size:38px }
+    .stats { display:grid;grid-template-columns:1fr 1fr;gap:10px }
+    .stat { background:#101321;border:1px solid var(--line);border-radius:16px;padding:15px }
+    .stat strong { display:block;font-size:24px;letter-spacing:-.5px }
+    .stat span { color:var(--muted);font-size:12px }
+    .bar-row { display:grid;grid-template-columns:90px 1fr 24px;gap:8px;align-items:center;margin:12px 0;font-size:13px }
+    .bar { height:9px;background:#25283a;border-radius:99px;overflow:hidden }
+    .bar i { display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px }
+    .modal { display:none;position:fixed;inset:0;z-index:20;background:#05060bd9;overflow:auto;padding:20px }
+    .modal.open { display:block }
+    .modal-box { width:min(680px,100%);margin:20px auto;background:#111321;border:1px solid var(--line);border-radius:22px;padding:20px }
+    .topline { display:flex;justify-content:space-between;align-items:center;gap:12px }
+    .spinner { width:24px;height:24px;border:3px solid #ffffff33;border-top-color:#a59cff;border-radius:50%;animation:spin .8s linear infinite;margin:auto }
+    @keyframes spin { to {transform:rotate(360deg)} }
+    .loading { text-align:center;padding:40px 10px }
+    .alert { padding:12px;border-radius:13px;background:#ff6b8118;color:#ffabb7;font-size:14px }
+    .subtle { font-size:13px }
+    .hidden { display:none!important }
+    @media (max-width:480px) {
+      .wrap { padding:16px 13px 26px }
+      .card { padding:16px }
+      .grid { grid-template-columns:1fr }
+      .check-grid { grid-template-columns:1fr 1fr }
+      h1 { font-size:25px }
+    }
+    @media print {
+      body { background:#fff;color:#111;padding:0 }
+      header,.bottom-nav,.no-print,.actions { display:none!important }
+      .wrap { width:100%;padding:0 }
+      .view { display:none!important }
+      #resultView.active { display:block!important }
+      .card { color:#111;background:#fff;border:1px solid #ddd;box-shadow:none;break-inside:avoid }
+      p,.muted,.hint { color:#555 }
+      input,textarea,select { color:#111;background:#fff }
+      .pill { border:1px solid #aaa;color:#111;background:#fff }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand"><div class="logo">✦</div><span>PresuWeb</span></div>
+      <span class="pill">Personal</span>
+    </header>
+
+    <main>
+      <section id="newView" class="view active">
+        <p class="eyebrow">Tu estudio, en el bolsillo</p>
+        <h1>Nuevo presupuesto</h1>
+        <p>Cuéntame qué necesita el negocio y preparo una estimación.</p>
+
+        <form id="budgetForm">
+          <div class="card">
+            <h2>El negocio</h2>
+            <div class="field">
+              <label for="business">Nombre del negocio *</label>
+              <input id="business" type="text" required placeholder="Ej. La Esquina">
+            </div>
+            <div class="grid">
+              <div class="field">
+                <label for="type">Tipo de negocio</label>
+                <select id="type">
+                  <option>Restaurante</option><option>Bar</option><option>Peluquería</option>
+                  <option>Taller</option><option>Tienda</option><option>Hotel</option><option>Otro</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="city">Ciudad</label>
+                <input id="city" type="text" placeholder="Ej. Valencia">
+              </div>
+            </div>
+            <div class="field">
+              <span class="label">¿Tiene web actual?</span>
+              <div class="radio-row">
+                <label class="choice"><input type="radio" name="hasWeb" value="Sí"> Sí</label>
+                <label class="choice"><input type="radio" name="hasWeb" value="No" checked> No</label>
+              </div>
+            </div>
+            <div class="field hidden" id="urlField">
+              <label for="webUrl">Enlace de la web</label>
+              <input id="webUrl" type="url" placeholder="https://...">
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Fotos y apuntes</h2>
+            <label class="upload" for="photoInput">
+              <strong>＋ Añadir fotos</strong>
+              <span>Notas, carta, local o web · hasta 10 imágenes</span>
+              <input id="photoInput" type="file" accept="image/*" capture="environment" multiple>
+            </label>
+            <div id="photoList" class="photos"></div>
+            <div class="hint">Las fotos se guardan en este dispositivo. El prototipo no hace OCR de las imágenes.</div>
+          </div>
+
+          <div class="card">
+            <h2>Servicios que has detectado</h2>
+            <div class="check-grid">
+              <label class="check"><input type="checkbox" value="reservas"> Reservas online</label>
+              <label class="check"><input type="checkbox" value="carta"> Carta digital</label>
+              <label class="check"><input type="checkbox" value="galeria"> Galería de fotos</label>
+              <label class="check"><input type="checkbox" value="tienda"> Pedidos / tienda</label>
+              <label class="check"><input type="checkbox" value="idiomas"> Varios idiomas</label>
+              <label class="check"><input type="checkbox" value="mapa"> Mapa y horarios</label>
+              <label class="check"><input type="checkbox" value="whatsapp"> Botón WhatsApp</label>
+              <label class="check"><input type="checkbox" value="blog"> Blog o noticias</label>
+              <label class="check"><input type="checkbox" value="marca"> Logo / marca</label>
+              <label class="check"><input type="checkbox" value="textos"> Textos redactados</label>
+              <label class="check"><input type="checkbox" value="fotos"> Fotos propias</label>
+              <label class="check"><input type="checkbox" value="mantenimiento"> Mantenimiento mensual</label>
+            </div>
+            <div class="field">
+              <span class="label">Urgencia</span>
+              <div class="radio-row">
+                <label class="choice"><input type="radio" name="urgency" value="normal" checked> Normal</label>
+                <label class="choice"><input type="radio" name="urgency" value="urgente"> Urgente</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="notes">Notas extra</label>
+              <textarea id="notes" placeholder="Ideas, páginas necesarias, detalles que no quieres olvidar…"></textarea>
+            </div>
+          </div>
+          <div id="formError" class="alert hidden"></div>
+          <button class="btn full" type="submit">Calcular presupuesto ✦</button>
+        </form>
+      </section>
+
+      <section id="resultView" class="view">
+        <p class="eyebrow">Estimación orientativa</p>
+        <h1 id="resultTitle">Presupuesto</h1>
+        <div id="loadingBox" class="card loading hidden">
+          <div class="spinner"></div><h2 style="margin-top:15px">Analizando tus notas…</h2>
+          <p>Preparando una propuesta orientativa.</p>
+        </div>
+        <div id="resultContent"></div>
+      </section>
+
+      <section id="historyView" class="view">
+        <p class="eyebrow">Tus propuestas</p>
+        <h1>Historial</h1>
+        <div class="card">
+          <div class="grid">
+            <input id="historySearch" type="text" placeholder="Buscar por negocio…">
+            <select id="historyFilter">
+              <option value="">Todos los estados</option><option>Pendiente</option>
+              <option>Enviado</option><option>Aceptado</option><option>Rechazado</option>
+            </select>
+          </div>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <section id="settingsView" class="view">
+        <p class="eyebrow">A tu manera</p>
+        <h1>Ajustes</h1>
+        <form id="settingsForm">
+          <div class="card">
+            <h2>Precios base (€)</h2>
+            <div class="grid">
+              <div class="field"><label for="baseSimple">Web sencilla</label><input id="baseSimple" type="number" min="100" max="1000"></div>
+              <div class="field"><label for="basePro">Web profesional</label><input id="basePro" type="number" min="100" max="1000"></div>
+              <div class="field"><label for="baseAdvanced">Web avanzada</label><input id="baseAdvanced" type="number" min="100" max="1000"></div>
+            </div>
+            <h3>Extras (€)</h3>
+            <div id="extraSettings" class="grid"></div>
+          </div>
+          <div class="card">
+            <h2>Tus datos</h2>
+            <div class="field"><label for="sellerName">Nombre o nombre comercial</label><input id="sellerName" type="text" placeholder="Tu nombre"></div>
+            <div class="field"><label for="sellerPhone">Teléfono</label><input id="sellerPhone" type="tel" placeholder="+34 …"></div>
+          </div>
+          <button class="btn full" type="submit">Guardar ajustes</button>
+          <button class="btn secondary full" id="resetPrices" type="button" style="margin-top:10px">Restablecer precios</button>
+        </form>
+      </section>
+
+      <section id="panelView" class="view">
+        <p class="eyebrow">Una vista rápida</p>
+        <h1>Panel</h1>
+        <div id="dashboard"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="newView"><b>＋</b>Nuevo</button>
+    <button class="nav-btn" data-view="historyView"><b>▤</b>Historial</button>
+    <button class="nav-btn" data-view="settingsView"><b>⚙</b>Ajustes</button>
+    <button class="nav-btn" data-view="panelView"><b>▥</b>Panel</button>
+  </nav>
+
+  <div id="modal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="topline"><h2 id="modalTitle">Presupuesto</h2><button class="btn secondary small" id="closeModal">Cerrar</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const STORE = "presuweb_v1";
+  const EXTRA_INFO = {
+    reservas:["Reservas online",90], carta:["Carta digital",45], galeria:["Galería de fotos",50],
+    tienda:["Pedidos / tienda",180], idiomas:["Varios idiomas",100], mapa:["Mapa y horarios",25],
+    whatsapp:["Botón WhatsApp",20], blog:["Blog o noticias",65], marca:["Logo / diseño de marca",110],
+    textos:["Textos redactados",80], fotos:["Fotografía",90], mantenimiento:["Mantenimiento mensual",40],
+    urgente:["Entrega urgente",75]
+  };
+  const DEFAULTS = {
+    prices:{simple:150,pro:250,advanced:400, extras:Object.fromEntries(Object.entries(EXTRA_INFO).map(([k,v])=>[k,v[1]]))},
+    seller:{name:"",phone:""}
+  };
+
+  let data = loadData();
+  let selectedPhotos = [];
+  let currentResult = null;
+  let currentForm = null;
+
+  function loadData() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE)) || {};
+      return {budgets:d.budgets || [], settings:{...structuredClone(DEFAULTS), ...(d.settings || {})}};
+    } catch { return {budgets:[],settings:structuredClone(DEFAULTS)}; }
+  }
+  function persist() {
+    try { localStorage.setItem(STORE, JSON.stringify(data)); }
+    catch { alert("No se pudieron guardar todos los datos. Puede que las fotos ocupen demasiado espacio."); }
+  }
+  function euro(n) { return Number(n || 0).toLocaleString("es-ES") + " €"; }
+  function dateNow() { return new Date().toISOString(); }
+  function escapeHtml(s="") {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function showView(id) {
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+    document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===id));
+    if(id==="historyView") renderHistory();
+    if(id==="panelView") renderDashboard();
+    if(id==="settingsView") renderSettings();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+
+  document.querySelectorAll('input[name="hasWeb"]').forEach(r=>r.addEventListener("change",()=>{
+    $("urlField").classList.toggle("hidden",document.querySelector('input[name="hasWeb"]:checked').value!=="Sí");
+  }));
+
+  $("photoInput").addEventListener("change", async e => {
+    const files = [...e.target.files];
+    for (const file of files) {
+      if (selectedPhotos.length >= 10) break;
+      if (!file.type.startsWith("image/")) continue;
+      const src = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+      selectedPhotos.push({name:file.name,src});
+    }
+    e.target.value = "";
+    renderPhotos();
+  });
+  function renderPhotos() {
+    $("photoList").innerHTML = selectedPhotos.map((p,i)=>`
+      <div class="photo"><img src="${p.src}" alt="Foto ${i+1}">
+      <button type="button" aria-label="Borrar foto" data-remove="${i}">×</button></div>`).join("");
+    $("photoList").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{
+      selectedPhotos.splice(Number(b.dataset.remove),1); renderPhotos();
+    });
+  }
+
+  function getForm() {
+    const checked = [...document.querySelectorAll('.check-grid input:checked')].map(x=>x.value);
+    return {
+      business:$("business").value.trim(), type:$("type").value, city:$("city").value.trim(),
+      hasWeb:document.querySelector('input[name="hasWeb"]:checked').value,
+      webUrl:$("webUrl").value.trim(), selected:checked,
+      urgency:document.querySelector('input[name="urgency"]:checked').value,
+      notes:$("notes").value.trim(), photos:[...selectedPhotos]
+    };
+  }
+  $("budgetForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = getForm();
+    if(!form.business) return;
+    currentForm = form;
+    $("formError").classList.add("hidden");
+    $("resultTitle").textContent = form.business;
+    $("resultContent").innerHTML = "";
+    $("loadingBox").classList.remove("hidden");
+    showView("resultView");
+    await new Promise(r=>setTimeout(r,950));
+    try {
+      currentResult = estimate(form);
+      $("loadingBox").classList.add("hidden");
+      renderResult(currentResult, true);
+    } catch(err) {
+      $("loadingBox").classList.add("hidden");
+      $("resultContent").innerHTML = `<div class="card"><div class="alert">No se pudo calcular el presupuesto. Prueba otra vez.</div>
+      <button class="btn" onclick="document.getElementById('budgetForm').requestSubmit()">Reintentar</button></div>`;
+    }
+  });
+
+  function estimate(f) {
+    const prices = data.settings.prices;
+    const words = (f.notes + " " + f.selected.join(" ")).toLowerCase();
+    const advanced = f.selected.includes("tienda") || f.selected.includes("idiomas") ||
+      f.selected.includes("reservas") || /muchas páginas|catálogo|venta|complejo/.test(words);
+    const professional = advanced || f.selected.length >= 3 || /varias páginas|blog|galería/.test(words);
+    const base = advanced ? Number(prices.advanced) : professional ? Number(prices.pro) : Number(prices.simple);
+    const plan = advanced ? "Avanzada" : professional ? "Profesional" : "Básica";
+    let lines = [{name:`Diseño base · web ${plan.toLowerCase()}`,amount:Math.max(100,base)}];
+    for(const key of f.selected) {
+      const amount = Number(prices.extras[key] || 0);
+      if(amount > 0) lines.push({name:EXTRA_INFO[key]?.[0] || key,amount});
+    }
+    if(f.urgency==="urgente") lines.push({name:"Entrega urgente",amount:Number(prices.extras.urgente || 0)});
+    const raw = lines.reduce((s,x)=>s+x.amount,0);
+    if(raw > 1000) lines.push({name:"Ajuste para respetar el máximo de 1.000 €",amount:1000-raw});
+    let total = Math.round(lines.reduce((s,x)=>s+x.amount,0));
+    total = Math.max(100,Math.min(1000,total));
+    // Garantía por código: el desglose coincide exactamente con el total.
+    const sum = lines.reduce((s,x)=>s+x.amount,0);
+    if(sum !== total) lines.push({name:"Ajuste de cálculo",amount:total-sum});
+
+    const rangeMin = Math.max(100,Math.min(1000,total-50));
+    const rangeMax = Math.max(100,Math.min(1000,total+75));
+    const confidence = f.photos.length ? (f.notes.length > 35 ? "Media" : "Baja") : (f.notes.length > 50 ? "Media" : "Baja");
+    const understood = [];
+    understood.push(`Web para un negocio de tipo ${f.type.toLowerCase()}.`);
+    if(f.city) understood.push(`El negocio está en ${f.city}.`);
+    if(f.hasWeb==="Sí") understood.push("Tiene una web actual que conviene revisar.");
+    if(f.selected.length) understood.push("Servicios marcados: " + f.selected.map(k=>EXTRA_INFO[k]?.[0]||k).join(", ") + ".");
+    if(f.notes) understood.push("Se han añadido notas del cliente para revisar.");
+    const questions = [];
+    if(f.photos.length) questions.push("Revisar manualmente las fotos: esta versión no puede leer la letra ni extraer su contenido.");
+    if(!f.city) questions.push("¿En qué ciudad está el negocio?");
+    if(f.hasWeb==="Sí" && !f.webUrl) questions.push("¿Cuál es el enlace de la web actual?");
+    if(!f.selected.length && !f.notes) questions.push("¿Qué páginas y funciones necesita exactamente?");
+    if(raw > 1000) questions.push("Proyecto más grande, a hablar con el cliente.");
+    const extras = [
+      {name:"Optimización local para buscadores",price:60},
+      {name:"Formulario de contacto avanzado",price:45},
+      {name:"Configuración de analítica",price:35}
+    ].slice(0,5);
+    return {
+      price:total,min:rangeMin,max:rangeMax,plan,confidence,
+      confidenceWhy:confidence==="Baja" ? "Hay pocos detalles confirmados o las fotos necesitan revisión manual." : "Hay información suficiente para una primera estimación.",
+      lines, understood, questions, extras, createdAt:dateNow()
+    };
+  }
+
+  function renderResult(r, animate=false, record=null) {
+    $("resultTitle").textContent = record?.business || currentForm?.business || "Presupuesto";
+    const finalPrice = record?.finalPrice ?? "";
+    const status = record?.status || "Pendiente";
+    const photoMarkup = (record?.photos || currentForm?.photos || []).map(p=>`<img src="${p.src}" alt="Foto" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:4px">`).join("");
+    $("resultContent").innerHTML = `
+      <div class="card price-card">
+        <span class="pill">${escapeHtml(r.plan)}</span>
+        <div class="big-price" id="animatedPrice">${animate ? "0 €" : euro(r.price)}</div>
+        <p>Precio recomendado · orientativo</p>
+        <p>Rango: <strong>${euro(r.min)} – ${euro(r.max)}</strong></p>
+      </div>
+      <div class="card">
+        <div class="topline"><h2>Confianza</h2><span class="pill ${r.confidence==="Alta"?"green":r.confidence==="Media"?"yellow":"red"}">${escapeHtml(r.confidence)}</span></div>
+        <p>${escapeHtml(r.confidenceWhy)}</p>
+      </div>
+      <div class="card"><h2>Lo que he entendido</h2><ul class="list">${r.understood.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>
+      <div class="card"><h2>Desglose</h2>
+        ${r.lines.map(x=>`<div class="row"><span>${escapeHtml(x.name)}</span><span>${euro(x.amount)}</span></div>`).join("")}
+        <div class="row"><strong>Total recomendado</strong><strong>${euro(r.price)}</strong></div>
+      </div>
+      <div class="card"><h2>Ideas extra</h2>
+        ${r.extras.map(x=>`<div class="row"><span>${escapeHtml(x.name)} <span class="pill">Opcional</span></span><span>+${euro(x.price)}</span></div>`).join("")}
+      </div>
+      <div class="card"><h2>Dudas para confirmar</h2>
+        ${r.questions.length ? `<ul class="list">${r.questions.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul>` : "<p>No hay dudas pendientes añadidas.</p>"}
+      </div>
+      <div class="card">
+        <h2>Mensaje para el cliente</h2>
+        <textarea id="clientMessage" rows="5">${escapeHtml(buildMessage(record?.business || currentForm?.business || "el negocio", r, record?.city || currentForm?.city || ""))}</textarea>
+        <div class="actions no-print">
+          <button class="btn small" id="copyMessage">Copiar mensaje</button>
+          <button class="btn secondary small" id="whatsappBtn">Enviar por WhatsApp</button>
+          <button class="btn secondary small" onclick="window.print()">Descargar PDF</button>
+          ${record ? "" : '<button class="btn small" id="saveBudget">Guardar</button>'}
+          ${record ? "" : '<button class="btn secondary small" id="recalculate">Recalcular</button>'}
+        </div>
+      </div>
+      ${record ? `<div class="card">
+        <h2>Seguimiento</h2>
+        <label for="finalPrice">Mi precio final (€)</label>
+        <input id="finalPrice" type="number" min="100" max="1000" value="${finalPrice}">
+        <div class="field"><label for="statusSelect">Estado</label>
+          <select id="statusSelect">${["Pendiente","Enviado","Aceptado","Rechazado"].map(s=>`<option ${status===s?"selected":""}>${s}</option>`).join("")}</select>
+        </div>
+        <button class="btn small" id="updateRecord">Guardar cambios</button>
+        <h3 style="margin-top:18px">Nota de seguimiento</h3>
+        <input id="followNote" type="text" placeholder="Ej. llamar el jueves">
+        <button class="btn secondary small" id="addFollow" style="margin-top:8px">Añadir nota con fecha</button>
+        ${(record.followups||[]).map(n=>`<div class="row"><span>${escapeHtml(n.text)}</span><span>${new Date(n.date).toLocaleDateString("es-ES")}</span></div>`).join("")}
+        <div class="actions">
+          <button class="btn secondary small" id="duplicateRecord">Duplicar</button>
+          <button class="btn danger small" id="deleteRecord">Borrar</button>
+        </div>
+      </div>` : `<div class="card">
+        <h2>Tu precio final</h2>
+        <label for="draftFinal">Si quieres, indica otro precio (100–1.000 €)</label>
+        <input id="draftFinal" type="number" min="100" max="1000" placeholder="${r.price}">
+        <p class="hint">Se guardará junto al precio recomendado.</p>
+      </div>`}
+      ${photoMarkup ? `<div class="card"><h2>Fotos adjuntas</h2>${photoMarkup}</div>` : ""}
+      <p class="hint">El precio es orientativo. Tú decides el precio final.</p>
+    `;
+
+    if(animate) {
+      const el=$("animatedPrice"); const start=performance.now(), duration=800;
+      function tick(now) {
+        const t=Math.min(1,(now-start)/duration);
+        el.textContent=euro(Math.round(r.price*(1-Math.pow(1-t,3))));
+        if(t<1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    $("copyMessage")?.addEventListener("click", async()=> {
+      try { await navigator.clipboard.writeText($("clientMessage").value); alert("Mensaje copiado."); }
+      catch { $("clientMessage").select(); document.execCommand("copy"); alert("Mensaje copiado."); }
+    });
+    $("whatsappBtn")?.addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent($("clientMessage").value),"_blank"));
+    $("saveBudget")?.addEventListener("click",saveBudget);
+    $("recalculate")?.addEventListener("click",()=>$("budgetForm").requestSubmit());
+    $("updateRecord")?.addEventListener("click",()=>updateRecord(record.id));
+    $("addFollow")?.addEventListener("click",()=>addFollow(record.id));
+    $("duplicateRecord")?.addEventListener("click",()=>duplicateRecord(record));
+    $("deleteRecord")?.addEventListener("click",()=>deleteRecord(record.id));
+  }
+
+  function buildMessage(business,r,city="") {
+    const s=data.settings.seller;
+    const who=s.name ? `Soy ${s.name}. ` : "";
+    const where=city ? ` para vuestro negocio en ${city}` : "";
+    const contact=s.phone ? `\n\nUn saludo,\n${s.name || ""}${s.name ? " · " : ""}${s.phone}` : "";
+    return `${who}He preparado un presupuesto orientativo para la web de ${business}${where}.\n\nLa propuesta es de ${euro(r.price)}. El precio final y el alcance los confirmamos juntos antes de empezar.${contact}`;
+  }
+
+  function saveBudget() {
+    if(!currentResult || !currentForm) return;
+    const input=$("draftFinal").value;
+    if(input && (Number(input)<100 || Number(input)>1000)) return alert("El precio final debe estar entre 100 y 1.000 €.");
+    const record = {
+      id:crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      ...structuredClone(currentForm), result:structuredClone(currentResult),
+      finalPrice:input ? Number(input) : null, status:"Pendiente", followups:[],
+      createdAt:dateNow()
+    };
+    data.budgets.unshift(record); persist();
+    alert("Presupuesto guardado.");
+    showView("historyView");
+  }
+
+  function renderHistory() {
+    const q=$("historySearch").value.toLowerCase(), f=$("historyFilter").value;
+    const list=data.budgets.filter(b=>b.business.toLowerCase().includes(q)&&(!f||b.status===f));
+    $("historyList").innerHTML = list.length ? list.map(b=>`
+      <div class="card history-item">
+        <div><h3>${escapeHtml(b.business)}</h3><p>${escapeHtml(b.type)} · ${new Date(b.createdAt).toLocaleDateString("es-ES")}</p></div>
+        <div class="right"><strong>${euro(b.finalPrice ?? b.result.price)}</strong><br><span class="pill ${statusClass(b.status)}">${escapeHtml(b.status)}</span></div>
+        <button class="btn secondary small" data-open="${b.id}">Ver</button>
+      </div>`).join("") : `<div class="card empty"><div class="icon">🗂️</div><h2>Todavía no tienes presupuestos</h2><p>Crea el primero y aparecerá aquí.</p></div>`;
+    $("historyList").querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>openRecord(btn.dataset.open));
+  }
+  function statusClass(s) { return s==="Aceptado"?"green":s==="Enviado"?"yellow":s==="Rechazado"?"red":""; }
+  $("historySearch").addEventListener("input",renderHistory);
+  $("historyFilter").addEventListener("change",renderHistory);
+
+  function openRecord(id) {
+    const r=data.budgets.find(x=>x.id===id); if(!r)return;
+    $("modalBody").innerHTML="";
+    $("modal").classList.add("open");
+    renderResult(r.result,false,r);
+    // Mueve el resultado al modal usando una vista temporal de su contenido.
+    $("modalTitle").textContent=r.business;
+    $("modalBody").innerHTML=$("resultContent").innerHTML;
+    $("resultContent").innerHTML="";
+    wireRecordButtons(r);
+  }
+  function wireRecordButtons(record) {
+    $("modalBody").querySelector("#copyMessage")?.addEventListener("click",async()=>{
+      await navigator.clipboard.writeText($("modalBody").querySelector("#clientMessage").value); alert("Mensaje copiado.");
+    });
+    $("modalBody").querySelector("#whatsappBtn")?.addEventListener("click",()=>{
+      window.open("https://wa.me/?text="+encodeURIComponent($("modalBody").querySelector("#clientMessage").value),"_blank");
+    });
+    $("modalBody").querySelector("#updateRecord")?.addEventListener("click",()=>{
+      const val=$("modalBody").querySelector("#finalPrice").value;
+      if(val && (Number(val)<100||Number(val)>1000)) return alert("El precio final debe estar entre 100 y 1.000 €.");
+      record.finalPrice=val?Number(val):null;
+      record.status=$("modalBody").querySelector("#statusSelect").value;
+      persist(); renderHistory(); alert("Cambios guardados.");
+    });
+    $("modalBody").querySelector("#addFollow")?.addEventListener("click",()=>{
+      const text=$("modalBody").querySelector("#followNote").value.trim();
+      if(!text)return;
+      record.followups=record.followups||[];record.followups.push({text,date:dateNow()});persist();openRecord(record.id);
+    });
+    $("modalBody").querySelector("#duplicateRecord")?.addEventListener("click",()=>{
+      const copy=structuredClone(record);copy.id=crypto.randomUUID?crypto.randomUUID():String(Date.now());copy.createdAt=dateNow();copy.status="Pendiente";copy.finalPrice=null;copy.followups=[];
+      data.budgets.unshift(copy);persist();$("modal").classList.remove("open");renderHistory();alert("Presupuesto duplicado.");
+    });
+    $("modalBody").querySelector("#deleteRecord")?.addEventListener("click",()=>{
+      if(confirm("¿Borrar este presupuesto? Esta acción no se puede deshacer.")){
+        data.budgets=data.budgets.filter(x=>x.id!==record.id);persist();$("modal").classList.remove("open");renderHistory();
+      }
+    });
+  }
+  function updateRecord(id) { const r=data.budgets.find(x=>x.id===id); if(r){r.finalPrice=$("finalPrice").value?Number($("finalPrice").value):null;r.status=$("statusSelect").value;persist();renderHistory();alert("Cambios guardados.");} }
+  function addFollow(id) { const r=data.budgets.find(x=>x.id===id),text=$("followNote").value.trim();if(r&&text){r.followups.push({text,date:dateNow()});persist();renderHistory();alert("Nota añadida.");} }
+  function duplicateRecord(r) { const c=structuredClone(r);c.id=String(Date.now());c.createdAt=dateNow();c.status="Pendiente";c.finalPrice=null;c.followups=[];data.budgets.unshift(c);persist();showView("historyView"); }
+  function deleteRecord(id) { if(confirm("¿Borrar este presupuesto?")){data.budgets=data.budgets.filter(x=>x.id!==id);persist();showView("historyView");} }
+  $("closeModal").onclick=()=>$("modal").classList.remove("open");
+  $("modal").addEventListener("click",e=>{if(e.target===$("modal"))$("modal").classList.remove("open")});
+
+  function renderSettings() {
+    const p=data.settings.prices;
+    $("baseSimple").value=p.simple;$("basePro").value=p.pro;$("baseAdvanced").value=p.advanced;
+    $("sellerName").value=data.settings.seller.name||"";$("sellerPhone").value=data.settings.seller.phone||"";
+    $("extraSettings").innerHTML=Object.entries(EXTRA_INFO).map(([k,v])=>`
+      <div class="field"><label for="extra_${k}">${v[0]}</label><input id="extra_${k}" type="number" min="0" max="1000" value="${p.extras[k] ?? v[1]}"></div>`).join("");
+  }
+  $("settingsForm").addEventListener("submit",e=>{
+    e.preventDefault();
+    const bounded=n=>Math.max(100,Math.min(1000,Number(n)||100));
+    data.settings.prices.simple=bounded($("baseSimple").value);
+    data.settings.prices.pro=bounded($("basePro").value);
+    data.settings.prices.advanced=bounded($("baseAdvanced").value);
+    for(const key of Object.keys(EXTRA_INFO)) data.settings.prices.extras[key]=Math.max(0,Math.min(1000,Number($("extra_"+key).value)||0));
+    data.settings.seller={name:$("sellerName").value.trim(),phone:$("sellerPhone").value.trim()};
+    persist();alert("Ajustes guardados.");
+  });
+  $("resetPrices").onclick=()=>{
+    if(confirm("¿Restablecer los precios de referencia?")){data.settings=structuredClone(DEFAULTS);persist();renderSettings();}
+  };
+
+  function renderDashboard() {
+    const all=data.budgets, accepted=all.filter(x=>x.status==="Aceptado");
+    if(!all.length) {
+      $("dashboard").innerHTML=`<div class="card empty"><div class="icon">✨</div><h2>Aún no hay datos</h2><p>Cuando guardes presupuestos, aquí verás cómo va tu actividad.</p></div>`;
+      return;
+    }
+    const avg=all.reduce((s,x)=>s+(x.finalPrice??x.result.price),0)/all.length;
+    const sum=accepted.reduce((s,x)=>s+(x.finalPrice??x.result.price),0);
+    const pct=Math.round(accepted.length/all.length*100);
+    const states=["Pendiente","Enviado","Aceptado","Rechazado"];
+    $("dashboard").innerHTML=`<div class="card"><div class="stats">
+      <div class="stat"><strong>${all.length}</strong><span>Presupuestos</span></div>
+      <div class="stat"><strong>${euro(Math.round(avg))}</strong><span>Precio medio</span></div>
+      <div class="stat"><strong>${accepted.length}</strong><span>Aceptados · ${pct}%</span></div>
+      <div class="stat"><strong>${euro(sum)}</strong><span>Total aceptado</span></div>
+    </div></div><div class="card"><h2>Por estado</h2>
+      ${states.map(s=>{const n=all.filter(x=>x.status===s).length;return `<div class="bar-row"><span>${s}</span><div class="bar"><i style="width:${all.length?n/all.length*100:0}%"></i></div><strong>${n}</strong></div>`}).join("")}
+    </div>`;
+  }
+
+  // Arranque siempre en "Nuevo presupuesto": no hay autenticación.
+  renderSettings();
+})();
+</script>
+</body>
+</html>
